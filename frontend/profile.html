@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="trips.html">My trips</a>
+    <a href="#" onclick="logout()">Log out</a>
+  </div>
+</nav>
+
+<div class="tp-page" style="max-width: 520px;">
+  <p class="tp-eyebrow" style="color: var(--amber);">Account</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Your profile</h1>
+
+  <div class="error-msg" id="err"></div>
+  <div class="card" id="profileCard" style="margin-top:1.5rem;"></div>
+
+  <div class="card">
+    <h3>Update name / password</h3>
+    <form id="updateForm">
+      <label for="name">Name</label>
+      <input id="name" type="text">
+      <label for="password">New password (leave blank to keep current)</label>
+      <input id="password" type="password" minlength="8">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+
+async function loadProfile() {
+  const user = await apiFetch("/auth/me");
+  document.getElementById("profileCard").innerHTML = `
+    <p><strong>${user.name}</strong></p>
+    <p style="font-family: var(--font-mono); opacity:0.75;">${user.email}</p>
+    <p style="font-family: var(--font-mono); font-size:0.8rem; opacity:0.6;">Member since ${fmtDate(user.created_at)}</p>
+    ${user.is_admin ? `<span class="tag">Admin</span>` : ""}
+  `;
+  document.getElementById("name").value = user.name;
+}
+
+document.getElementById("updateForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("err").classList.remove("show");
+  const password = document.getElementById("password").value;
+  try {
+    await apiFetch("/auth/me", {
+      method: "PUT",
+      body: {
+        name: document.getElementById("name").value,
+        password: password || null,
+      },
+    });
+    document.getElementById("password").value = "";
+    await loadProfile();
+    alert("Profile updated.");
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+
+loadProfile().catch(err => showError("err", err.message));
+</script>
+</body>
+</html>

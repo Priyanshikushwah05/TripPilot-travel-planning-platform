@@ -1,0 +1,312 @@
+/* ============================================================
+   TripPilot — visual identity: "boarding pass / travel ticket"
+   Palette: deep runway navy, worn paper cream, stamp-ink amber
+   Type: a condensed slab display (ticket lettering) + a clean
+         humanist body face + a mono face for all data/numbers
+   Signature: the perforated ticket-stub divider used on cards
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --navy: #10233d;
+  --navy-deep: #0a1729;
+  --cream: #f3ecd9;
+  --paper: #fbf7ec;
+  --amber: #d98e2b;
+  --amber-deep: #b8721a;
+  --ink: #1c2b3a;
+  --line: #cfc4a4;
+  --green-stamp: #3f6b4a;
+
+  --font-display: 'Archivo Black', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--navy);
+  color: var(--ink);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(217,142,43,0.07), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(217,142,43,0.06), transparent 40%);
+}
+
+a { color: inherit; }
+
+/* ---------- Top nav ---------- */
+.tp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 2rem;
+  background: var(--navy-deep);
+  border-bottom: 3px dashed var(--amber);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.tp-nav__brand {
+  font-family: var(--font-display);
+  color: var(--cream);
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tp-nav__brand::before { content: "✈"; color: var(--amber); }
+.tp-nav__links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.tp-nav__links a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+}
+.tp-nav__links a:hover { opacity: 1; border-bottom-color: var(--amber); }
+
+/* ---------- Page shell ---------- */
+.tp-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+}
+
+.tp-eyebrow {
+  font-family: var(--font-mono);
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.8rem;
+  margin: 0 0 0.6rem;
+}
+
+.tp-hero h1 {
+  font-family: var(--font-display);
+  color: var(--paper);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  margin: 0 0 1rem;
+}
+.tp-hero p {
+  color: var(--cream);
+  opacity: 0.85;
+  max-width: 55ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* ---------- Ticket card: the signature element ---------- */
+.ticket {
+  position: relative;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.ticket__main {
+  padding: 1.6rem 1.8rem;
+}
+.ticket__stub {
+  background: var(--navy);
+  color: var(--cream);
+  padding: 1.6rem 1.4rem;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  position: relative;
+}
+/* perforation between main + stub */
+.ticket__stub::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  border-left: 2px dashed rgba(243,236,217,0.4);
+}
+.ticket__stub .code {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+}
+.ticket__stub .label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 0.7;
+  letter-spacing: 0.1em;
+}
+.ticket__title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--navy);
+  margin: 0 0 0.3rem;
+}
+.ticket__meta {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--navy);
+  opacity: 0.75;
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+/* ---------- Generic cards / sections ---------- */
+.card {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 1.6rem;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+  margin-bottom: 1.4rem;
+}
+.card h2, .card h3 {
+  font-family: var(--font-display);
+  color: var(--navy);
+  margin-top: 0;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .ticket { grid-template-columns: 1fr; }
+  .ticket__stub::before { border-left: none; border-top: 2px dashed rgba(243,236,217,0.4); }
+}
+
+/* ---------- Forms ---------- */
+label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  opacity: 0.75;
+  margin-bottom: 0.35rem;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+  border-color: var(--amber);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--amber); color: var(--navy-deep); font-weight: 700; }
+.btn-primary:hover { background: var(--amber-deep); }
+.btn-ghost { background: transparent; border: 1.5px solid var(--cream); color: var(--cream); }
+.btn-outline { background: transparent; border: 1.5px solid var(--navy); color: var(--navy); }
+.btn-danger { background: #a4423a; color: #fff; }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.75rem; }
+
+/* ---------- Misc ---------- */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(63,107,74,0.12);
+  color: var(--green-stamp);
+  border: 1px solid rgba(63,107,74,0.35);
+  margin-right: 0.4rem;
+}
+.stat {
+  font-family: var(--font-mono);
+}
+.stat .num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--navy);
+  display: block;
+}
+.stat .lbl {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.divider-dashed {
+  border: none;
+  border-top: 2px dashed var(--line);
+  margin: 1.4rem 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--cream);
+  opacity: 0.8;
+  font-family: var(--font-mono);
+}
+.error-msg {
+  background: #f6e3e1;
+  color: #8a2f26;
+  border: 1px solid #d8a39c;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+.error-msg.show { display: block; }
+
+footer {
+  text-align: center;
+  padding: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--cream);
+  opacity: 0.5;
+}

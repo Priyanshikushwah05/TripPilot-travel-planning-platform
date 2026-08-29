@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared itinerary — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links"><a href="index.html">Plan your own trip →</a></div>
+</nav>
+
+<div class="tp-page">
+  <div class="error-msg" id="err"></div>
+  <div id="tripHeader"></div>
+  <div id="dayContent"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+const token = new URLSearchParams(window.location.search).get("token");
+
+async function load() {
+  const data = await apiFetch(`/share/${token}`);
+  const t = data.trip;
+  document.getElementById("tripHeader").innerHTML = `
+    <div class="ticket" style="margin: 1.5rem 0;">
+      <div class="ticket__main">
+        <p class="tp-eyebrow">Shared itinerary (read-only)</p>
+        <h3 class="ticket__title">${t.destination}</h3>
+        <div class="ticket__meta">
+          <span>${fmtDate(t.start_date)} → ${fmtDate(t.end_date)}</span>
+          <span>${t.travelers} traveler(s)</span>
+        </div>
+      </div>
+      <div class="ticket__stub">
+        <span class="code">${t.destination.slice(0,3).toUpperCase()}</span>
+        <span class="label">Shared</span>
+      </div>
+    </div>
+  `;
+  document.getElementById("dayContent").innerHTML = data.days.map(d => `
+    <div class="card">
+      <h3>Day ${d.day_number} ${d.date ? '— ' + fmtDate(d.date) : ''}</h3>
+      ${d.items.map(item => `
+        <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--line);">
+          <strong style="font-family: var(--font-mono); font-size:0.75rem; color: var(--amber-deep); text-transform:uppercase;">${item.time_of_day || ''}</strong>
+          <div style="font-weight:600;">${item.title}</div>
+          <div style="opacity:0.8; font-size:0.9rem;">${item.description || ''}</div>
+        </div>
+      `).join("")}
+    </div>
+  `).join("") || `<p class="empty-state">No itinerary generated for this trip yet.</p>`;
+}
+
+load().catch(err => showError("err", "This share link is invalid or the trip no longer exists."));
+</script>
+</body>
+</html>

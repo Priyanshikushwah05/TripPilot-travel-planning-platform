@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TripPilot — Plan trips, not spreadsheets</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="explore.html">Explore</a>
+    <a href="plan.html">Plan a trip</a>
+    <a href="trips.html">My trips</a>
+    <a href="login.html" id="navAuthLink">Log in</a>
+  </div>
+</nav>
+
+<div class="tp-page">
+  <section class="tp-hero" style="padding: 2rem 0 3rem;">
+    <p class="tp-eyebrow">Boarding pass to your next trip</p>
+    <h1>Your itinerary,<br>booked in one sitting.</h1>
+    <p>Tell TripPilot where you're going, your budget, and what you're into.
+    It builds a day-by-day plan, adapts to the weather, and tracks every rupee
+    you spend along the way.</p>
+    <div style="margin-top: 1.6rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <a href="plan.html" class="btn btn-primary">Plan a trip →</a>
+      <a href="explore.html" class="btn btn-ghost">Explore destinations</a>
+    </div>
+  </section>
+
+  <div class="ticket" style="margin-bottom: 2rem;">
+    <div class="ticket__main">
+      <p class="tp-eyebrow" style="margin-bottom:0.2rem;">Sample itinerary</p>
+      <h3 class="ticket__title">3 Days in Udaipur</h3>
+      <div class="ticket__meta">
+        <span>2 travelers</span>
+        <span>Budget: ₹18,000</span>
+        <span>Style: Comfort</span>
+      </div>
+    </div>
+    <div class="ticket__stub">
+      <span class="code">UDR</span>
+      <span class="label">Destination</span>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>🤖 AI itinerary</h3>
+      <p>A full day-by-day plan generated from your interests, travel style, and budget — editable and regenerable anytime.</p>
+    </div>
+    <div class="card">
+      <h3>🌤️ Weather-aware</h3>
+      <p>Live forecasts are pulled in per day, so plans can flag rain and suggest indoor swaps before you land.</p>
+    </div>
+    <div class="card">
+      <h3>💰 Real budget tracking</h3>
+      <p>Planned costs vs. actual expenses, broken down by category, updated as you log spending on the road.</p>
+    </div>
+  </div>
+</div>
+
+<footer>TripPilot — a learning project built with FastAPI, PostgreSQL &amp; Claude.</footer>
+
+<script src="js/api.js"></script>
+<script>
+  if (Auth.isLoggedIn()) {
+    const link = document.getElementById("navAuthLink");
+    link.textContent = "My account";
+    link.href = "profile.html";
+  }
+</script>
+</body>
+</html>

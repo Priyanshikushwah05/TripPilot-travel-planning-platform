@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My trips — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="explore.html">Explore</a>
+    <a href="plan.html">Plan a trip</a>
+    <a href="profile.html">Profile</a>
+    <a href="#" onclick="logout()">Log out</a>
+  </div>
+</nav>
+
+<div class="tp-page">
+  <p class="tp-eyebrow" style="color: var(--amber);">Dashboard</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem; margin-bottom:1.5rem;">My trips</h1>
+
+  <div id="tripsList"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    No trips yet. <a href="plan.html" style="color: var(--amber);">Plan your first one →</a>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+
+async function loadTrips() {
+  const trips = await apiFetch("/trips");
+  const list = document.getElementById("tripsList");
+  if (trips.length === 0) {
+    document.getElementById("emptyState").style.display = "block";
+    return;
+  }
+
+  list.innerHTML = trips.map(t => `
+    <div class="ticket" style="margin-bottom: 1.2rem; cursor:pointer;" onclick="window.location.href='itinerary.html?trip_id=${t.id}'">
+      <div class="ticket__main">
+        <h3 class="ticket__title">${t.destination}</h3>
+        <div class="ticket__meta">
+          <span>${fmtDate(t.start_date)} → ${fmtDate(t.end_date)}</span>
+          <span>${t.travelers} traveler${t.travelers > 1 ? "s" : ""}</span>
+          <span>${money(t.budget)}</span>
+          ${t.travel_style ? `<span class="tag">${t.travel_style}</span>` : ""}
+        </div>
+      </div>
+      <div class="ticket__stub">
+        <span class="code">${t.destination.slice(0,3).toUpperCase()}</span>
+        <span class="label">View trip</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+loadTrips().catch(err => alert(err.message));
+</script>
+</body>
+</html>

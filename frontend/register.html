@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links"><a href="login.html">Log in</a></div>
+</nav>
+
+<div class="tp-page" style="max-width: 480px;">
+  <p class="tp-eyebrow" style="color: var(--amber);">Get your boarding pass</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Create your account</h1>
+
+  <div class="card" style="margin-top: 1.5rem;">
+    <div class="error-msg" id="err"></div>
+    <form id="registerForm">
+      <label for="name">Full name</label>
+      <input id="name" type="text" required placeholder="Aarav Sharma">
+
+      <label for="email">Email</label>
+      <input id="email" type="email" required placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" required minlength="8" placeholder="At least 8 characters">
+
+      <button class="btn btn-primary" type="submit" style="width:100%; margin-top: 0.5rem;">Create account</button>
+    </form>
+    <p style="text-align:center; margin-top:1rem; font-family: var(--font-mono); font-size:0.85rem;">
+      Already have an account? <a href="login.html" style="color: var(--amber-deep);">Log in</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("err").classList.remove("show");
+  try {
+    await apiFetch("/auth/register", {
+      method: "POST",
+      body: {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+      },
+    });
+    window.location.href = "login.html?registered=1";
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="plan.html">Plan a trip</a>
+    <a href="trips.html">My trips</a>
+    <a href="login.html" id="navAuthLink">Log in</a>
+  </div>
+</nav>
+
+<div class="tp-page">
+  <p class="tp-eyebrow" style="color: var(--amber);">Search the map</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Explore destinations</h1>
+  <p style="color: var(--cream); opacity:0.8; max-width: 60ch;">
+    Search attractions, restaurants, and activities anywhere. Save the ones you like — they'll show up in your Favorites below.
+  </p>
+
+  <div class="card" style="margin: 1.5rem 0;">
+    <div class="field-row">
+      <div>
+        <label for="query">Search</label>
+        <input id="query" type="text" placeholder="e.g. restaurants in Jaipur">
+      </div>
+      <div>
+        <label for="placeType">Type</label>
+        <select id="placeType">
+          <option value="">Any</option>
+          <option value="attraction">Attraction</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="activity">Activity</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="searchBtn">Search</button>
+  </div>
+
+  <div class="grid-3" id="results"></div>
+
+  <hr class="divider-dashed">
+
+  <h2 style="font-family: var(--font-display); color: var(--paper);">❤️ My favorites</h2>
+  <div class="grid-3" id="favoritesGrid"></div>
+  <div class="empty-state" id="favEmpty" style="display:none;">No favorites saved yet — log in and star a place above.</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+if (Auth.isLoggedIn()) {
+  const link = document.getElementById("navAuthLink");
+  link.textContent = "My account";
+  link.href = "profile.html";
+}
+
+document.getElementById("searchBtn").addEventListener("click", async () => {
+  const query = document.getElementById("query").value.trim();
+  const placeType = document.getElementById("placeType").value;
+  if (!query) return;
+  const params = new URLSearchParams({ query });
+  if (placeType) params.set("place_type", placeType);
+
+  try {
+    const data = await apiFetch(`/places/search?${params.toString()}`);
+    document.getElementById("results").innerHTML = data.results.map(p => `
+      <div class="card">
+        <h3 style="font-size:1.05rem;">${p.name}</h3>
+        <p style="opacity:0.75; font-size:0.9rem;">${p.address || ""}</p>
+        ${p.rating ? `<p class="tag">★ ${p.rating}</p>` : ""}
+        <button class="btn btn-outline btn-sm" onclick='saveFavorite(${JSON.stringify(p).replace(/'/g, "&apos;")})'>
+          ❤️ Save
+        </button>
+      </div>
+    `).join("") || `<p style="color:var(--cream);">No results.</p>`;
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+async function saveFavorite(place) {
+  if (!Auth.isLoggedIn()) {
+    alert("Log in to save favorites.");
+    window.location.href = "login.html";
+    return;
+  }
+  await apiFetch("/favorites", {
+    method: "POST",
+    body: { place_type: place.place_type || "attraction", place_name: place.name, place_data: place },
+  });
+  loadFavorites();
+}
+
+async function loadFavorites() {
+  if (!Auth.isLoggedIn()) {
+    document.getElementById("favEmpty").style.display = "block";
+    return;
+  }
+  const favorites = await apiFetch("/favorites");
+  const grid = document.getElementById("favoritesGrid");
+  if (!favorites.length) {
+    document.getElementById("favEmpty").style.display = "block";
+    grid.innerHTML = "";
+    return;
+  }
+  document.getElementById("favEmpty").style.display = "none";
+  grid.innerHTML = favorites.map(f => `
+    <div class="card">
+      <h3 style="font-size:1.05rem;">${f.place_name}</h3>
+      <span class="tag">${f.place_type}</span>
+      <div style="margin-top:0.7rem;">
+        <button class="btn btn-danger btn-sm" onclick="removeFavorite(${f.id})">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function removeFavorite(id) {
+  await apiFetch(`/favorites/${id}`, { method: "DELETE" });
+  loadFavorites();
+}
+
+loadFavorites().catch(() => {});
+</script>
+</body>
+</html>

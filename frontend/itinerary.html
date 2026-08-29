@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itinerary — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="trips.html">My trips</a>
+    <a href="expenses.html" id="expensesLink">Expenses</a>
+    <a href="#" onclick="logout()">Log out</a>
+  </div>
+</nav>
+
+<div class="tp-page">
+  <div class="error-msg" id="err"></div>
+
+  <div id="tripHeader"></div>
+
+  <div class="grid-2" style="margin: 1.5rem 0;">
+    <button class="btn btn-ghost btn-sm" id="regenBtn">🔁 Regenerate itinerary</button>
+    <div style="display:flex; gap:0.6rem; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" id="weatherBtn">🌤️ Apply weather</button>
+      <button class="btn btn-ghost btn-sm" id="pdfBtn">⬇ Export PDF</button>
+      <button class="btn btn-ghost btn-sm" id="shareBtn">🔗 Copy share link</button>
+      <button class="btn btn-danger btn-sm" id="deleteBtn">🗑 Delete trip</button>
+    </div>
+  </div>
+
+  <div id="dayTabs" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;"></div>
+  <div id="dayContent"></div>
+
+  <div class="empty-state" id="noItinerary" style="display:none;">
+    No itinerary yet. <button class="btn btn-primary btn-sm" id="generateBtn">Generate with AI →</button>
+  </div>
+
+  <hr class="divider-dashed">
+
+  <div class="card">
+    <h2>💬 Ask the travel assistant</h2>
+    <p style="opacity:0.75; font-size:0.9rem;">e.g. "I have ₹2,000 left, what can I do tomorrow?"</p>
+    <div id="chatLog" style="margin: 1rem 0;"></div>
+    <div style="display:flex; gap:0.6rem;">
+      <input id="chatInput" type="text" placeholder="Ask a question about this trip..." style="margin-bottom:0;">
+      <button class="btn btn-primary" id="chatSend">Ask</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+const params = new URLSearchParams(window.location.search);
+const tripId = params.get("trip_id");
+document.getElementById("expensesLink").href = `expenses.html?trip_id=${tripId}`;
+
+let currentTrip = null;
+
+function renderHeader(trip) {
+  currentTrip = trip;
+  document.getElementById("tripHeader").innerHTML = `
+    <div class="ticket">
+      <div class="ticket__main">
+        <p class="tp-eyebrow" style="margin-bottom:0.2rem;">Itinerary</p>
+        <h3 class="ticket__title">${trip.destination}</h3>
+        <div class="ticket__meta">
+          <span>${fmtDate(trip.start_date)} → ${fmtDate(trip.end_date)}</span>
+          <span>${trip.travelers} traveler(s)</span>
+          <span>${money(trip.budget)}</span>
+          ${trip.travel_style ? `<span class="tag">${trip.travel_style}</span>` : ""}
+          ${(trip.interests||[]).map(i => `<span class="tag">${i}</span>`).join("")}
+        </div>
+      </div>
+      <div class="ticket__stub">
+        <span class="code">${trip.destination.slice(0,3).toUpperCase()}</span>
+        <span class="label">Boarding</span>
+      </div>
+    </div>
+  `;
+  // PDF export needs the auth token, so it's fetched via JS (below) rather than a plain link href.
+}
+
+let days = [];
+function renderDays() {
+  const tabs = document.getElementById("dayTabs");
+  const content = document.getElementById("dayContent");
+  const noItin = document.getElementById("noItinerary");
+
+  if (!days.length) {
+    tabs.innerHTML = "";
+    content.innerHTML = "";
+    noItin.style.display = "block";
+    return;
+  }
+  noItin.style.display = "none";
+
+  tabs.innerHTML = days.map((d, i) => `
+    <button class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm day-tab" data-i="${i}">
+      Day ${d.day_number}
+    </button>
+  `).join("");
+
+  function showDay(i) {
+    document.querySelectorAll(".day-tab").forEach((b, bi) => {
+      b.className = `btn ${bi === i ? 'btn-primary' : 'btn-ghost'} btn-sm day-tab`;
+    });
+    const d = days[i];
+    content.innerHTML = `
+      <div class="card">
+        <h3>Day ${d.day_number} ${d.date ? '— ' + fmtDate(d.date) : ''}
+          ${d.weather_summary ? `<span class="tag">${d.weather_summary}</span>` : ''}
+        </h3>
+        ${d.items.map(item => `
+          <div style="padding: 0.7rem 0; border-bottom: 1px solid var(--line);">
+            <strong style="font-family: var(--font-mono); text-transform:uppercase; font-size:0.75rem; color: var(--amber-deep);">
+              ${item.time_of_day || ''}
+            </strong>
+            <div style="font-weight:600;">${item.title} ${item.category ? `<span class="tag">${item.category}</span>` : ''}</div>
+            <div style="opacity:0.8; font-size:0.92rem;">${item.description || ''}</div>
+            <div style="font-family: var(--font-mono); font-size:0.8rem; opacity:0.7; margin-top:0.2rem;">
+              ${item.location ? '📍 ' + item.location + '  ·  ' : ''}${money(item.estimated_cost)}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  tabs.querySelectorAll(".day-tab").forEach(b => b.addEventListener("click", () => showDay(Number(b.dataset.i))));
+  showDay(0);
+}
+
+async function loadTrip() {
+  const trip = await apiFetch(`/trips/${tripId}`);
+  renderHeader(trip);
+  days = await apiFetch(`/trips/${tripId}/itinerary`);
+  renderDays();
+
+  if (params.get("generate") === "1" && days.length === 0) {
+    await generateItinerary(false);
+  }
+}
+
+async function generateItinerary(regenerate) {
+  try {
+    days = await apiFetch(`/trips/${tripId}/itinerary/generate`, {
+      method: "POST",
+      body: { regenerate },
+    });
+    renderDays();
+  } catch (err) {
+    showError("err", err.message);
+  }
+}
+
+document.getElementById("generateBtn").addEventListener("click", () => generateItinerary(false));
+document.getElementById("regenBtn").addEventListener("click", () => generateItinerary(true));
+
+document.getElementById("weatherBtn").addEventListener("click", async () => {
+  try {
+    const res = await apiFetch(`/trips/${tripId}/weather/apply`, { method: "POST" });
+    alert(`Updated weather for ${res.days_updated} day(s).`);
+    days = await apiFetch(`/trips/${tripId}/itinerary`);
+    renderDays();
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+
+document.getElementById("shareBtn").addEventListener("click", () => {
+  const url = `${window.location.origin}/share.html?token=${currentTrip.share_token}`;
+  navigator.clipboard.writeText(url);
+  alert("Share link copied:\n" + url);
+});
+
+document.getElementById("pdfBtn").addEventListener("click", async () => {
+  try {
+    const res = await fetch(`${API_BASE}/trips/${tripId}/export.pdf`, {
+      headers: { Authorization: `Bearer ${Auth.getToken()}` },
+    });
+    if (!res.ok) throw new Error("Could not generate PDF (are you still logged in?)");
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `trippilot-${currentTrip.destination.replace(/\s+/g, "_")}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+
+document.getElementById("deleteBtn").addEventListener("click", async () => {
+  if (!confirm("Delete this trip permanently?")) return;
+  await apiFetch(`/trips/${tripId}`, { method: "DELETE" });
+  window.location.href = "trips.html";
+});
+
+document.getElementById("chatSend").addEventListener("click", async () => {
+  const input = document.getElementById("chatInput");
+  const question = input.value.trim();
+  if (!question) return;
+  const log = document.getElementById("chatLog");
+  log.innerHTML += `<div style="margin-bottom:0.6rem;"><strong>You:</strong> ${question}</div>`;
+  input.value = "";
+  try {
+    const res = await apiFetch(`/trips/${tripId}/assistant/ask`, { method: "POST", body: { question } });
+    log.innerHTML += `<div style="margin-bottom:0.9rem; color: var(--amber-deep);"><strong>TripPilot:</strong> ${res.answer}</div>`;
+  } catch (err) {
+    log.innerHTML += `<div class="error-msg show">${err.message}</div>`;
+  }
+});
+
+loadTrip().catch(err => showError("err", err.message));
+</script>
+</body>
+</html>

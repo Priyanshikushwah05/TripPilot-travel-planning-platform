@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links"><a href="register.html">Register</a></div>
+</nav>
+
+<div class="tp-page" style="max-width: 480px;">
+  <p class="tp-eyebrow" style="color: var(--amber);">Welcome back</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Log in</h1>
+
+  <div class="card" style="margin-top: 1.5rem;">
+    <div class="error-msg" id="err"></div>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" required placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" required placeholder="Your password">
+
+      <button class="btn btn-primary" type="submit" style="width:100%; margin-top: 0.5rem;">Log in</button>
+    </form>
+    <p style="text-align:center; margin-top:1rem; font-family: var(--font-mono); font-size:0.85rem;">
+      New here? <a href="register.html" style="color: var(--amber-deep);">Create an account</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("err").classList.remove("show");
+  try {
+    const form = new URLSearchParams();
+    form.set("username", document.getElementById("email").value);
+    form.set("password", document.getElementById("password").value);
+    const data = await apiFetch("/auth/login", { method: "POST", body: form, isForm: true });
+    Auth.setToken(data.access_token);
+    window.location.href = "trips.html";
+  } catch (err) {
+    showError("err", "Incorrect email or password.");
+  }
+});
+</script>
+</body>
+</html>

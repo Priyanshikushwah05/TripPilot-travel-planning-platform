@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expenses — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="trips.html">My trips</a>
+    <a href="#" id="backToItinerary">Itinerary</a>
+    <a href="#" onclick="logout()">Log out</a>
+  </div>
+</nav>
+
+<div class="tp-page">
+  <p class="tp-eyebrow" style="color: var(--amber);">Budget planner</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Expense tracker</h1>
+
+  <div class="error-msg" id="err"></div>
+
+  <div class="grid-3" style="margin: 1.5rem 0;">
+    <div class="card stat"><span class="num" id="statBudget">—</span><span class="lbl">Total budget</span></div>
+    <div class="card stat"><span class="num" id="statSpent">—</span><span class="lbl">Total spent</span></div>
+    <div class="card stat"><span class="num" id="statRemaining">—</span><span class="lbl">Remaining</span></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Log an expense</h3>
+      <form id="expenseForm">
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="accommodation">Accommodation</option>
+          <option value="transportation">Transportation</option>
+          <option value="food">Food</option>
+          <option value="activities">Activities</option>
+          <option value="misc">Miscellaneous</option>
+        </select>
+        <label for="amount">Amount (₹)</label>
+        <input id="amount" type="number" min="0.01" step="0.01" required>
+        <label for="note">Note (optional)</label>
+        <input id="note" type="text" placeholder="e.g. Taxi from airport">
+        <label for="date">Date</label>
+        <input id="date" type="date">
+        <button class="btn btn-primary" type="submit" style="width:100%;">Add expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Planned vs. spent by category</h3>
+      <div id="categoryBreakdown"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>All expenses</h3>
+    <div id="expenseList"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+const params = new URLSearchParams(window.location.search);
+const tripId = params.get("trip_id");
+document.getElementById("backToItinerary").href = `itinerary.html?trip_id=${tripId}`;
+
+async function loadSummary() {
+  const summary = await apiFetch(`/trips/${tripId}/expenses/summary`);
+  document.getElementById("statBudget").textContent = money(summary.total_budget);
+  document.getElementById("statSpent").textContent = money(summary.total_spent);
+  document.getElementById("statRemaining").textContent = money(summary.remaining);
+
+  const categories = new Set([...Object.keys(summary.by_category_planned), ...Object.keys(summary.by_category_spent)]);
+  const rows = [...categories].map(cat => `
+    <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--line); font-family: var(--font-mono); font-size:0.9rem;">
+      <span style="text-transform:capitalize;">${cat}</span>
+      <span>${money(summary.by_category_spent[cat] || 0)} spent / ${money(summary.by_category_planned[cat] || 0)} planned</span>
+    </div>
+  `).join("");
+  document.getElementById("categoryBreakdown").innerHTML = rows || `<p style="opacity:0.6;">No data yet.</p>`;
+}
+
+async function loadExpenses() {
+  const expenses = await apiFetch(`/trips/${tripId}/expenses`);
+  const list = document.getElementById("expenseList");
+  if (!expenses.length) {
+    list.innerHTML = `<p style="opacity:0.6;">No expenses logged yet.</p>`;
+    return;
+  }
+  list.innerHTML = expenses.map(e => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid var(--line);">
+      <div>
+        <span class="tag" style="text-transform:capitalize;">${e.category}</span>
+        <span style="font-family: var(--font-mono);">${money(e.amount)}</span>
+        ${e.note ? `<span style="opacity:0.7;"> — ${e.note}</span>` : ""}
+        ${e.date ? `<span style="opacity:0.5; font-size:0.8rem;"> (${fmtDate(e.date)})</span>` : ""}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})">Delete</button>
+    </div>
+  `).join("");
+}
+
+async function deleteExpense(id) {
+  await apiFetch(`/trips/${tripId}/expenses/${id}`, { method: "DELETE" });
+  await Promise.all([loadExpenses(), loadSummary()]);
+}
+
+document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("err").classList.remove("show");
+  try {
+    await apiFetch(`/trips/${tripId}/expenses`, {
+      method: "POST",
+      body: {
+        category: document.getElementById("category").value,
+        amount: Number(document.getElementById("amount").value),
+        note: document.getElementById("note").value || null,
+        date: document.getElementById("date").value || null,
+      },
+    });
+    document.getElementById("expenseForm").reset();
+    await Promise.all([loadExpenses(), loadSummary()]);
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+
+Promise.all([loadSummary(), loadExpenses()]).catch(err => showError("err", err.message));
+</script>
+</body>
+</html>

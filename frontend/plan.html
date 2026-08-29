@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan a trip — TripPilot</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="tp-nav">
+  <a class="tp-nav__brand" href="index.html">TripPilot</a>
+  <div class="tp-nav__links">
+    <a href="explore.html">Explore</a>
+    <a href="trips.html">My trips</a>
+    <a href="#" onclick="logout()">Log out</a>
+  </div>
+</nav>
+
+<div class="tp-page" style="max-width: 640px;">
+  <p class="tp-eyebrow" style="color: var(--amber);">New itinerary</p>
+  <h1 style="font-family: var(--font-display); color: var(--paper); font-size: 2rem;">Plan a trip</h1>
+
+  <div class="card" style="margin-top: 1.5rem;">
+    <div class="error-msg" id="err"></div>
+    <form id="tripForm">
+      <label for="destination">Destination</label>
+      <input id="destination" type="text" required placeholder="e.g. Udaipur, India">
+
+      <label for="start_location">Starting from</label>
+      <input id="start_location" type="text" placeholder="e.g. Mumbai">
+
+      <div class="field-row">
+        <div>
+          <label for="start_date">Start date</label>
+          <input id="start_date" type="date" required>
+        </div>
+        <div>
+          <label for="end_date">End date</label>
+          <input id="end_date" type="date" required>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="travelers">Travelers</label>
+          <input id="travelers" type="number" min="1" value="2" required>
+        </div>
+        <div>
+          <label for="budget">Total budget (₹)</label>
+          <input id="budget" type="number" min="0" step="500" value="20000" required>
+        </div>
+      </div>
+
+      <label for="travel_style">Travel style</label>
+      <select id="travel_style">
+        <option value="backpacker">Backpacker</option>
+        <option value="comfort" selected>Comfort</option>
+        <option value="luxury">Luxury</option>
+        <option value="family">Family</option>
+      </select>
+
+      <label for="interests">Interests (comma-separated)</label>
+      <input id="interests" type="text" placeholder="food, history, nightlife, nature">
+
+      <button class="btn btn-primary" type="submit" style="width:100%; margin-top: 0.5rem;">
+        Create trip &amp; generate itinerary
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+
+document.getElementById("tripForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("err").classList.remove("show");
+
+  const interests = document.getElementById("interests").value
+    .split(",").map(s => s.trim()).filter(Boolean);
+
+  try {
+    const trip = await apiFetch("/trips", {
+      method: "POST",
+      body: {
+        destination: document.getElementById("destination").value,
+        start_location: document.getElementById("start_location").value || null,
+        start_date: document.getElementById("start_date").value,
+        end_date: document.getElementById("end_date").value,
+        travelers: Number(document.getElementById("travelers").value),
+        budget: Number(document.getElementById("budget").value),
+        travel_style: document.getElementById("travel_style").value,
+        interests,
+      },
+    });
+    window.location.href = `itinerary.html?trip_id=${trip.id}&generate=1`;
+  } catch (err) {
+    showError("err", err.message);
+  }
+});
+</script>
+</body>
+</html>
