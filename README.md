@@ -79,9 +79,17 @@ with relative paths, for example:
 ![Expense tracker](screenshots/expenses.png)
 -->
 
-| Home | Itinerary | Expense Tracker |
-|---|---|---|
-| ![Home page](screenshots/home.png) | ![Itinerary view](screenshots/itinerary.png) | ![Expense tracker](screenshots/expenses.png) |
+### Home
+
+![Home page](screenshots/home.png)
+
+### Itinerary
+
+![Itinerary view](screenshots/itinerary.png)
+
+### Expense Tracker
+
+![Expense tracker](screenshots/expenses.png)
 
 ## Tech Stack
 
